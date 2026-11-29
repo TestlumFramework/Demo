@@ -30,6 +30,6 @@ if $(vault status | grep Initialized | awk '{print $2}'); then
     vault kv put secret/rabbit/password key=guest
     vault kv put secret/s3/accessKeyId key=DEFAULT_ACCESS_KEY
     vault kv put secret/ses/accessKeyId key=DEFAULT_ACCESS_KEY
-    vault kv put secret/browserStack/user username=bohdanshakhov_fMHusx
-    vault kv put secret/browserStack/accessKey key=xzf94rKxaDBUxULLwJXC
+    vault kv put secret/browserStack/user username=bohdanshakhov_YRBfrx
+    vault kv put secret/browserStack/accessKey key=oMN1ygaeqQp4wjuWmT1h
 fi
