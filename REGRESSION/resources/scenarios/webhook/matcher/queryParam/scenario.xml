@@ -1,0 +1,65 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Matcher By Query Param</name>
+        <description>
+            This scenario verifies matching webhooks by the query param eventId.
+
+            Test flow includes:
+            1. Send two webhooks in the background.
+            2. Receive the second webhook by its match value.
+            3. Receive the first webhook by its match value.
+            4. Check that both senders got 200.
+
+            This scenario validates:
+            - The webhook step takes only the webhook with its match value
+            - The order in which webhooks arrive doesn't matter
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate id of the first webhook" name="eventA">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <var comment="Generate id of the second webhook" name="eventB">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send the first webhook in the background" file="expected_3.json">
+        <shellFile>send-webhook-async.sh /hooks/events?eventId={{eventA}} {"type":"first"} {{eventA}}</shellFile>
+    </shell>
+
+    <shell comment="Send the second webhook in the background" file="expected_4.json">
+        <shellFile>send-webhook-async.sh /hooks/events?eventId={{eventB}} {"type":"second"} {{eventB}}</shellFile>
+    </shell>
+
+    <webhook comment="Receive the second webhook"
+             alias="WEBHOOK_EVENTS"
+             matchValue="{{eventB}}"
+             timeout="10">
+        <expected>expected_5.json</expected>
+    </webhook>
+
+    <webhook comment="Receive the first webhook"
+             alias="WEBHOOK_EVENTS"
+             matchValue="{{eventA}}"
+             timeout="10">
+        <expected>expected_6.json</expected>
+    </webhook>
+
+    <shell comment="Check that both senders got 200" file="expected_7.json">
+        <shellFile>await-sender-status.sh 200 {{eventA}} {{eventB}}</shellFile>
+    </shell>
+
+</scenario>

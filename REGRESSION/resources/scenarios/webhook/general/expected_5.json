@@ -1,0 +1,6 @@
+{
+  "event": "order.created",
+  "orderId": "{{orderId}}",
+  "amount": 125.5,
+  "items": ["book", "pen"]
+}

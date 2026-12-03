@@ -1,0 +1,4 @@
+paymentId,status,amount,expected
+pay-repeat-1,succeeded,10,expected_6
+pay-repeat-2,failed,20,expected_7
+pay-repeat-3,refunded,30,expected_8

@@ -1,0 +1,60 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Url Pattern Any Depth</name>
+        <description>
+            This scenario verifies the /** url pattern of a webhook integration.
+
+            Test flow includes:
+            1. Send a webhook to /partner and receive it on WEBHOOK_PARTNER (/partner/**).
+            2. Send a webhook to /partner/customers and receive it on WEBHOOK_PARTNER.
+            3. Send a webhook to /partner/customers/{id}/addresses and receive it on WEBHOOK_PARTNER.
+            4. Check that every sender got 200.
+
+            This scenario validates:
+            - /** matches the path itself and every path under it, at any depth
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate customer id for the deepest path" name="customerId">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send a webhook to /partner" file="expected_2.json">
+        <shellFile>send-webhook-async.sh /partner {"event":"partner.ping"} {{customerId}}-ping</shellFile>
+    </shell>
+
+    <webhook comment="Receive the webhook sent to /partner" alias="WEBHOOK_PARTNER" timeout="10">
+        <expected>expected_3.json</expected>
+    </webhook>
+
+    <shell comment="Send a webhook to /partner/customers" file="expected_4.json">
+        <shellFile>send-webhook-async.sh /partner/customers {"event":"customer.created","customerId":"{{customerId}}"} {{customerId}}-customer</shellFile>
+    </shell>
+
+    <webhook comment="Receive the webhook sent to /partner/customers" alias="WEBHOOK_PARTNER" timeout="10">
+        <expected>expected_5.json</expected>
+    </webhook>
+
+    <shell comment="Send a webhook to /partner/customers/{id}/addresses" file="expected_6.json">
+        <shellFile>send-webhook-async.sh /partner/customers/{{customerId}}/addresses {"event":"address.added","customerId":"{{customerId}}","city":"Kyiv"} {{customerId}}-address</shellFile>
+    </shell>
+
+    <webhook comment="Receive the webhook sent to /partner/customers/{id}/addresses" alias="WEBHOOK_PARTNER" timeout="10">
+        <expected>expected_7.json</expected>
+    </webhook>
+
+    <shell comment="Check that every sender got 200" file="expected_8.json">
+        <shellFile>await-sender-status.sh 200 {{customerId}}-ping {{customerId}}-customer {{customerId}}-address</shellFile>
+    </shell>
+
+</scenario>

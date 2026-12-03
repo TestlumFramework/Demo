@@ -1,0 +1,74 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook General</name>
+        <description>
+            This scenario verifies receiving a webhook and replying to its sender.
+
+            Test flow includes:
+            1. Send the order.created webhook in the background, like a real sender.
+            2. Keep the scenario busy for 3 seconds.
+            3. Check that the sender is still waiting for the reply.
+            4. Receive the webhook and validate its body and headers.
+            5. Take a value from the received body into a variable.
+            6. Check the value of the variable.
+            7. Check that the sender got the default status 200.
+
+            This scenario validates:
+            - A webhook that arrives before the webhook step waits in the buffer
+            - The sender waits for the reply until the webhook step claims the webhook
+            - Body and headers validation of the received webhook
+            - The received body is available to the next steps
+            - The default reply status is 200
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate unique order id" name="orderId">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send the order.created webhook in the background" file="expected_2.json">
+        <shellFile>send-webhook-async.sh /hooks/orders {"event":"order.created","orderId":"{{orderId}}","amount":125.5,"items":["book","pen"]} {{orderId}} X-Shop-Event:order.created</shellFile>
+    </shell>
+
+    <wait comment="Keep the scenario busy before the webhook step" time="3"/>
+
+    <shell comment="Check that the sender is still waiting for the reply" file="expected_4.json">
+        <shellFile>check-sender-waiting.sh {{orderId}}</shellFile>
+    </shell>
+
+    <webhook comment="Receive the webhook and validate its body and headers"
+             alias="WEBHOOK_ORDERS"
+             timeout="10">
+        <expected>expected_5.json</expected>
+        <headers>
+            <header name="X-Shop-Event" value="order.created"/>
+            <header name="Content-Type" value="application/json"/>
+        </headers>
+    </webhook>
+
+    <var comment="Take the amount from the received webhook body" name="receivedAmount">
+        <path value="$.amount"/>
+    </var>
+
+    <assert comment="Check the amount taken from the webhook">
+        <equal comment="Amount from the webhook body is 125.5">
+            <content>{{receivedAmount}}</content>
+            <content>125.5</content>
+        </equal>
+    </assert>
+
+    <shell comment="Check that the sender got the default status 200" file="expected_8.json">
+        <shellFile>await-sender-status.sh 200 {{orderId}}</shellFile>
+    </shell>
+
+</scenario>
