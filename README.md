@@ -100,6 +100,7 @@ mega-test-app/
 The REGRESSION suite covers:
 
 - **HTTP** — REST APIs, Basic Auth, JWT, GraphQL, WebSocket, multipart uploads
+- **Webhooks** — receiving webhooks, matchers, url patterns, reply statuses to the sender
 - **Databases** — MySQL, PostgreSQL, Oracle, ClickHouse, MongoDB, DynamoDB
 - **Message Queues** — Kafka, RabbitMQ, SQS
 - **Storage** — Redis, S3

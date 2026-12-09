@@ -1,0 +1,34 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Unknown Path</name>
+        <description>
+            This scenario verifies how the inbound server answers a request that no webhook integration listens to.
+
+            Test flow includes:
+            1. Send a request to /hooks/unknown and check that it gets 404 at once.
+
+            This scenario validates:
+            - A request to a path of no webhook integration is not buffered and gets 404 with the reason
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <http comment="Send a request to a path no webhook integration listens to"
+          alias="TESTLUM_INBOUND">
+        <post endpoint="/hooks/unknown">
+            <response code="404" file="expected_1.json"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"event": "nobody.listens"}</raw>
+            </body>
+        </post>
+    </http>
+
+</scenario>
