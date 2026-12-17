@@ -36,6 +36,7 @@
         <tag name="auth-basic-mixed" enabled="true"/>
         <tag name="auth-jwt-mixed" enabled="true"/>
         <tag name="auth" enabled="true"/>
+        <tag name="webhook" enabled="true"/>
 
         <!--    Databases    -->
         <tag name="mysql" enabled="true"/>
@@ -98,5 +99,10 @@
         <scheme>http</scheme>
         <token>myroot</token>
     </vault>
+
+    <httpServer enabled="true">
+        <host>127.0.0.1</host>
+        <port>58743</port>
+    </httpServer>
 
 </globalTestConfiguration>

@@ -1,0 +1,67 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Reply Status</name>
+        <description>
+            This scenario verifies that the webhook step decides the status the sender gets.
+
+            Test flow includes:
+            1. Send the subscription.renewed webhook in the background.
+            2. Receive it and reply with 503.
+            3. Check that the sender got 503.
+            4. The sender retries the delivery.
+            5. Receive the retry and reply with 202.
+            6. Check that the sender got 202.
+
+            This scenario validates:
+            - The status from the webhook step reaches the sender
+            - Retries of a failed delivery can be tested with consecutive webhook steps
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate unique subscription id" name="subscriptionId">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send the subscription.renewed webhook in the background" file="expected_2.json">
+        <shellFile>send-webhook-async.sh /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":1} {{subscriptionId}}-1</shellFile>
+    </shell>
+
+    <webhook comment="Receive the webhook and fail the delivery with 503"
+             alias="WEBHOOK_SUBSCRIPTIONS"
+             matchValue="{{subscriptionId}}"
+             timeout="10">
+        <status>503</status>
+        <expected>expected_3.json</expected>
+    </webhook>
+
+    <shell comment="Check that the sender got 503" file="expected_4.json">
+        <shellFile>await-sender-status.sh 503 {{subscriptionId}}-1</shellFile>
+    </shell>
+
+    <shell comment="The sender retries the delivery in the background" file="expected_5.json">
+        <shellFile>send-webhook-async.sh /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":2} {{subscriptionId}}-2</shellFile>
+    </shell>
+
+    <webhook comment="Receive the retry and accept it with 202"
+             alias="WEBHOOK_SUBSCRIPTIONS"
+             matchValue="{{subscriptionId}}"
+             timeout="10">
+        <status>202</status>
+        <expected>expected_6.json</expected>
+    </webhook>
+
+    <shell comment="Check that the sender got 202" file="expected_7.json">
+        <shellFile>await-sender-status.sh 202 {{subscriptionId}}-2</shellFile>
+    </shell>
+
+</scenario>

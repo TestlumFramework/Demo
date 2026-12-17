@@ -1,0 +1,59 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Url Pattern Most Specific</name>
+        <description>
+            This scenario verifies which webhook integration gets a webhook when several url patterns match its path.
+
+            Test flow includes:
+            1. Send a webhook to /partner/orders/{numeric id}.
+            2. Send a webhook to /partner/orders/latest.
+            3. Receive the first webhook on WEBHOOK_PARTNER_ORDERS (/partner/orders/{orderId:\d+}).
+            4. Receive the second webhook on WEBHOOK_PARTNER (/partner/**).
+            5. Check that both senders got 200.
+
+            This scenario validates:
+            - The most specific url pattern gets the webhook, the way Spring MVC picks a handler
+            - A path variable with a regex matches only values of that regex
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate numeric order id" name="orderNumber">
+        <generate length="8">
+            <numeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send a webhook to /partner/orders/{numeric id}" file="expected_2.json">
+        <shellFile>send-webhook-async.sh /partner/orders/{{orderNumber}} {"event":"order.paid","orderId":"{{orderNumber}}"} {{orderNumber}}-order</shellFile>
+    </shell>
+
+    <shell comment="Send a webhook to /partner/orders/latest" file="expected_3.json">
+        <shellFile>send-webhook-async.sh /partner/orders/latest {"event":"orders.summary"} {{orderNumber}}-latest</shellFile>
+    </shell>
+
+    <webhook comment="The order webhook came to the more specific WEBHOOK_PARTNER_ORDERS"
+             alias="WEBHOOK_PARTNER_ORDERS"
+             matchValue="{{orderNumber}}"
+             timeout="10">
+        <expected>expected_4.json</expected>
+    </webhook>
+
+    <webhook comment="The /partner/orders/latest webhook came to WEBHOOK_PARTNER"
+             alias="WEBHOOK_PARTNER"
+             timeout="10">
+        <expected>expected_5.json</expected>
+    </webhook>
+
+    <shell comment="Check that both senders got 200" file="expected_6.json">
+        <shellFile>await-sender-status.sh 200 {{orderNumber}}-order {{orderNumber}}-latest</shellFile>
+    </shell>
+
+</scenario>

@@ -1,0 +1,7 @@
+{
+  "event": "payment.refunded",
+  "payment": {
+    "id": "pay-repeat-3",
+    "amount": 30
+  }
+}

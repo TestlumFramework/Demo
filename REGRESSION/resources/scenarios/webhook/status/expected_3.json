@@ -1,0 +1,5 @@
+{
+  "event": "subscription.renewed",
+  "subscriptionId": "{{subscriptionId}}",
+  "attempt": 1
+}

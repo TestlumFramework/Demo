@@ -1,0 +1,7 @@
+{
+  "event": "payment.failed",
+  "payment": {
+    "id": "pay-repeat-2",
+    "amount": 20
+  }
+}

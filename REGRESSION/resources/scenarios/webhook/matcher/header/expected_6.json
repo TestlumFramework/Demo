@@ -1,0 +1,4 @@
+{
+  "event": "user.registered",
+  "email": "a@example.com"
+}

@@ -1,0 +1,7 @@
+{
+  "event": "payment.succeeded",
+  "payment": {
+    "id": "{{paymentA}}",
+    "amount": 10
+  }
+}

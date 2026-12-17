@@ -1,0 +1,51 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Repeat Variations</name>
+        <description>
+            This scenario verifies the webhook step inside repeat blocks with variations.
+
+            Test flow includes:
+            1. Send a payment webhook for every variation row in the background.
+            2. Receive the webhook of every variation row by its payment id and validate it.
+            3. Check that every sender got 200.
+
+            This scenario validates:
+            - Webhook steps inside repeat blocks
+            - Variation values in the match value and in the expected file name
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <repeat comment="Send a payment webhook for every variation row"
+            variations="webhookRepeatVariations.csv">
+
+        <shell comment="Send the webhook of payment {{paymentId}}" file="expected_2.json">
+            <shellFile>send-webhook-async.sh /hooks/payments {"event":"payment.{{status}}","payment":{"id":"{{paymentId}}","amount":{{amount}}}} {{paymentId}}</shellFile>
+        </shell>
+
+    </repeat>
+
+    <repeat comment="Receive the webhook of every variation row"
+            variations="webhookRepeatVariations.csv">
+
+        <webhook comment="Receive the webhook of payment {{paymentId}}"
+                 alias="WEBHOOK_PAYMENTS"
+                 matchValue="{{paymentId}}"
+                 timeout="10">
+            <expected>{{expected}}.json</expected>
+        </webhook>
+
+    </repeat>
+
+    <shell comment="Check that every sender got 200" file="expected_9.json">
+        <shellFile>await-sender-status.sh 200 pay-repeat-1 pay-repeat-2 pay-repeat-3</shellFile>
+    </shell>
+
+</scenario>

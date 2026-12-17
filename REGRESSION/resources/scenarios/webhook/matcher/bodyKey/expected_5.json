@@ -1,0 +1,7 @@
+{
+  "event": "payment.failed",
+  "payment": {
+    "id": "{{paymentB}}",
+    "amount": 20
+  }
+}

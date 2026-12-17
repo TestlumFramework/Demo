@@ -1,0 +1,7 @@
+{
+  "event": "payment.succeeded",
+  "payment": {
+    "id": "pay-repeat-1",
+    "amount": 10
+  }
+}

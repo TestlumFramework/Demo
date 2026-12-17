@@ -27,7 +27,50 @@
         </api>
         <api alias="CAT_FACTS" url="https://catfact.ninja/" enabled="true"/>
         <api alias="MULTIPART" url="https://postman-echo.com" enabled="true"/>
+        <api alias="TESTLUM_INBOUND" url="http://127.0.0.1:58743" enabled="true"/>
     </apis>
+
+    <webhooks>
+        <webhook alias="WEBHOOK_ORDERS" enabled="true" url="http://127.0.0.1:58743/hooks/orders"/>
+
+        <webhook alias="WEBHOOK_SUBSCRIPTIONS" enabled="true" url="http://127.0.0.1:58743/hooks/subscriptions">
+            <matcher>
+                <byBodyKey>subscriptionId</byBodyKey>
+            </matcher>
+        </webhook>
+
+        <webhook alias="WEBHOOK_PAYMENTS" enabled="true" url="http://127.0.0.1:58743/hooks/payments">
+            <matcher>
+                <byBodyKey>payment.id</byBodyKey>
+            </matcher>
+        </webhook>
+
+        <webhook alias="WEBHOOK_USERS" enabled="true" url="http://127.0.0.1:58743/hooks/users">
+            <matcher>
+                <byHeader>X-User-Id</byHeader>
+            </matcher>
+        </webhook>
+
+        <webhook alias="WEBHOOK_EVENTS" enabled="true" url="http://127.0.0.1:58743/hooks/events">
+            <matcher>
+                <byQueryParam>eventId</byQueryParam>
+            </matcher>
+        </webhook>
+
+        <webhook alias="WEBHOOK_SHIPMENTS" enabled="true" url="http://127.0.0.1:58743/hooks/shipments/{shipmentId}">
+            <matcher>
+                <byPathVar>shipmentId</byPathVar>
+            </matcher>
+        </webhook>
+
+        <webhook alias="WEBHOOK_PARTNER" enabled="true" url="http://127.0.0.1:58743/partner/**"/>
+
+        <webhook alias="WEBHOOK_PARTNER_ORDERS" enabled="true" url="http://127.0.0.1:58743/partner/orders/{orderId:\d+}">
+            <matcher>
+                <byPathVar>orderId</byPathVar>
+            </matcher>
+        </webhook>
+    </webhooks>
 
     <websockets>
         <api alias="MEGA_WS_APP" url="ws://mega-test-api:8080/api/v1/ws-app" protocol="stomp" enabled="true"/>
