@@ -1,7 +1,7 @@
 {
   "entries": [
     {
-      "image": "google_microsoft_oauth",
+      "image": "auth_final",
       "tests_branch": "feature/TBE-3831-3832_DEMO",
       "config_file": "config-ci-regression.xml",
       "windows_config_file": "config-ci-regression-windows.xml",
