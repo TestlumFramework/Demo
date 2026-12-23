@@ -33,7 +33,7 @@
     </var>
 
     <shell comment="Send the subscription.renewed webhook in the background" file="expected_2.json">
-        <shellFile>send-webhook-async.sh /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":1} {{subscriptionId}}-1</shellFile>
+        <shellFile>send-webhook-async.sh POST /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":1} {{subscriptionId}}-1</shellFile>
     </shell>
 
     <webhook comment="Receive the webhook and fail the delivery with 503"
@@ -49,7 +49,7 @@
     </shell>
 
     <shell comment="The sender retries the delivery in the background" file="expected_5.json">
-        <shellFile>send-webhook-async.sh /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":2} {{subscriptionId}}-2</shellFile>
+        <shellFile>send-webhook-async.sh POST /hooks/subscriptions {"event":"subscription.renewed","subscriptionId":"{{subscriptionId}}","attempt":2} {{subscriptionId}}-2</shellFile>
     </shell>
 
     <webhook comment="Receive the retry and accept it with 202"

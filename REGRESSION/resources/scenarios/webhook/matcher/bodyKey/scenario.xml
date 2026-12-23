@@ -37,11 +37,11 @@
     </var>
 
     <shell comment="Send the first webhook in the background" file="expected_3.json">
-        <shellFile>send-webhook-async.sh /hooks/payments {"event":"payment.succeeded","payment":{"id":"{{paymentA}}","amount":10}} {{paymentA}}</shellFile>
+        <shellFile>send-webhook-async.sh POST /hooks/payments {"event":"payment.succeeded","payment":{"id":"{{paymentA}}","amount":10}} {{paymentA}}</shellFile>
     </shell>
 
     <shell comment="Send the second webhook in the background" file="expected_4.json">
-        <shellFile>send-webhook-async.sh /hooks/payments {"event":"payment.failed","payment":{"id":"{{paymentB}}","amount":20}} {{paymentB}}</shellFile>
+        <shellFile>send-webhook-async.sh POST /hooks/payments {"event":"payment.failed","payment":{"id":"{{paymentB}}","amount":20}} {{paymentB}}</shellFile>
     </shell>
 
     <webhook comment="Receive the second webhook"

@@ -27,7 +27,7 @@
             variations="webhookRepeatVariations.csv">
 
         <shell comment="Send the webhook of payment {{paymentId}}" file="expected_2.json">
-            <shellFile>send-webhook-async.sh /hooks/payments {"event":"payment.{{status}}","payment":{"id":"{{paymentId}}","amount":{{amount}}}} {{paymentId}}</shellFile>
+            <shellFile>send-webhook-async.sh POST /hooks/payments {"event":"payment.{{status}}","payment":{"id":"{{paymentId}}","amount":{{amount}}}} {{paymentId}}</shellFile>
         </shell>
 
     </repeat>

@@ -3,9 +3,9 @@
           xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
 
     <overview>
-        <name>Webhook Url Pattern Any Depth</name>
+        <name>Webhook Path Pattern Any Depth</name>
         <description>
-            This scenario verifies the /** url pattern of a webhook integration.
+            This scenario verifies the /** path pattern of an http route.
 
             Test flow includes:
             1. Send a webhook to /partner and receive it on WEBHOOK_PARTNER (/partner/**).
@@ -30,7 +30,7 @@
     </var>
 
     <shell comment="Send a webhook to /partner" file="expected_2.json">
-        <shellFile>send-webhook-async.sh /partner {"event":"partner.ping"} {{customerId}}-ping</shellFile>
+        <shellFile>send-webhook-async.sh POST /partner {"event":"partner.ping"} {{customerId}}-ping</shellFile>
     </shell>
 
     <webhook comment="Receive the webhook sent to /partner" alias="WEBHOOK_PARTNER" timeout="10">
@@ -38,7 +38,7 @@
     </webhook>
 
     <shell comment="Send a webhook to /partner/customers" file="expected_4.json">
-        <shellFile>send-webhook-async.sh /partner/customers {"event":"customer.created","customerId":"{{customerId}}"} {{customerId}}-customer</shellFile>
+        <shellFile>send-webhook-async.sh POST /partner/customers {"event":"customer.created","customerId":"{{customerId}}"} {{customerId}}-customer</shellFile>
     </shell>
 
     <webhook comment="Receive the webhook sent to /partner/customers" alias="WEBHOOK_PARTNER" timeout="10">
@@ -46,7 +46,7 @@
     </webhook>
 
     <shell comment="Send a webhook to /partner/customers/{id}/addresses" file="expected_6.json">
-        <shellFile>send-webhook-async.sh /partner/customers/{{customerId}}/addresses {"event":"address.added","customerId":"{{customerId}}","city":"Kyiv"} {{customerId}}-address</shellFile>
+        <shellFile>send-webhook-async.sh POST /partner/customers/{{customerId}}/addresses {"event":"address.added","customerId":"{{customerId}}","city":"Kyiv"} {{customerId}}-address</shellFile>
     </shell>
 
     <webhook comment="Receive the webhook sent to /partner/customers/{id}/addresses" alias="WEBHOOK_PARTNER" timeout="10">

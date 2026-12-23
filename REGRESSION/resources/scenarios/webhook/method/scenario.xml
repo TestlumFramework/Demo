@@ -1,0 +1,66 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Webhook Method</name>
+        <description>
+            This scenario verifies how the method of an http route decides which route gets a webhook.
+
+            Test flow includes:
+            1. Send a POST webhook and a PUT webhook to /hooks/invoices in the background.
+            2. Receive the POST webhook on WEBHOOK_INVOICES_POST (POST /hooks/invoices).
+            3. Receive the PUT webhook on WEBHOOK_INVOICES_ANY_METHOD (/hooks/invoices without a method).
+            4. Check that both senders got 200.
+            5. Send a GET request to /hooks/orders of the POST route WEBHOOK_ORDERS and check that it gets 404 at once.
+
+            This scenario validates:
+            - For the same path, a route with a method wins over a route without one
+            - A route without a method receives requests with any method
+            - A route with a method doesn't receive requests with another method
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>webhook</tags>
+    </settings>
+
+    <var comment="Generate unique invoice id" name="invoiceId">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <shell comment="Send the POST webhook in the background" file="expected_2.json">
+        <shellFile>send-webhook-async.sh POST /hooks/invoices {"event":"invoice.created","invoiceId":"{{invoiceId}}"} {{invoiceId}}-post</shellFile>
+    </shell>
+
+    <shell comment="Send the PUT webhook in the background" file="expected_3.json">
+        <shellFile>send-webhook-async.sh PUT /hooks/invoices {"event":"invoice.updated","invoiceId":"{{invoiceId}}"} {{invoiceId}}-put</shellFile>
+    </shell>
+
+    <webhook comment="The POST webhook came to the route with the POST method"
+             alias="WEBHOOK_INVOICES_POST"
+             timeout="10">
+        <expected>expected_4.json</expected>
+    </webhook>
+
+    <webhook comment="The PUT webhook came to the route without a method"
+             alias="WEBHOOK_INVOICES_ANY_METHOD"
+             timeout="10">
+        <expected>expected_5.json</expected>
+    </webhook>
+
+    <shell comment="Check that both senders got 200" file="expected_6.json">
+        <shellFile>await-sender-status.sh 200 {{invoiceId}}-post {{invoiceId}}-put</shellFile>
+    </shell>
+
+    <http comment="Send a GET request to the path of the POST route WEBHOOK_ORDERS"
+          alias="TESTLUM_INBOUND">
+        <get endpoint="/hooks/orders">
+            <response code="404" file="expected_7.json"/>
+        </get>
+    </http>
+
+</scenario>

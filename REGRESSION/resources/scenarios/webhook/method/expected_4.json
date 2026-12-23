@@ -1,0 +1,4 @@
+{
+  "event": "invoice.created",
+  "invoiceId": "{{invoiceId}}"
+}

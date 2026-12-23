@@ -1,0 +1,53 @@
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.testlum.com/testing/model/global-config"
+        xsi:schemaLocation="http://www.testlum.com/testing/model/global-config global-config.xsd">
+
+    <http>
+        <route alias="WEBHOOK_ORDERS" enabled="true" method="POST" path="/hooks/orders"/>
+
+        <route alias="WEBHOOK_SUBSCRIPTIONS" enabled="true" method="POST" path="/hooks/subscriptions">
+            <matcher>
+                <byBodyKey>subscriptionId</byBodyKey>
+            </matcher>
+        </route>
+
+        <route alias="WEBHOOK_PAYMENTS" enabled="true" method="POST" path="/hooks/payments">
+            <matcher>
+                <byBodyKey>payment.id</byBodyKey>
+            </matcher>
+        </route>
+
+        <route alias="WEBHOOK_USERS" enabled="true" method="POST" path="/hooks/users">
+            <matcher>
+                <byHeader>X-User-Id</byHeader>
+            </matcher>
+        </route>
+
+        <route alias="WEBHOOK_EVENTS" enabled="true" method="POST" path="/hooks/events">
+            <matcher>
+                <byQueryParam>eventId</byQueryParam>
+            </matcher>
+        </route>
+
+        <route alias="WEBHOOK_SHIPMENTS" enabled="true" method="POST" path="/hooks/shipments/{shipmentId}">
+            <matcher>
+                <byPathVar>shipmentId</byPathVar>
+            </matcher>
+        </route>
+
+        <route alias="WEBHOOK_INVOICES_POST" enabled="true" method="POST" path="/hooks/invoices"/>
+
+        <route alias="WEBHOOK_INVOICES_ANY_METHOD" enabled="true" path="/hooks/invoices"/>
+
+        <route alias="WEBHOOK_DISABLED" enabled="false" method="POST" path="/hooks/disabled"/>
+
+        <route alias="WEBHOOK_PARTNER" enabled="true" path="/partner/**"/>
+
+        <route alias="WEBHOOK_PARTNER_ORDERS" enabled="true" method="POST" path="/partner/orders/{orderId:\d+}">
+            <matcher>
+                <byPathVar>orderId</byPathVar>
+            </matcher>
+        </route>
+    </http>
+
+</routes>

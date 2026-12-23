@@ -3,9 +3,9 @@
           xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
 
     <overview>
-        <name>Webhook Url Pattern Most Specific</name>
+        <name>Webhook Path Pattern Most Specific</name>
         <description>
-            This scenario verifies which webhook integration gets a webhook when several url patterns match its path.
+            This scenario verifies which http route gets a webhook when several path patterns match its path.
 
             Test flow includes:
             1. Send a webhook to /partner/orders/{numeric id}.
@@ -15,7 +15,7 @@
             5. Check that both senders got 200.
 
             This scenario validates:
-            - The most specific url pattern gets the webhook, the way Spring MVC picks a handler
+            - The most specific path pattern gets the webhook, the way Spring MVC picks a handler
             - A path variable with a regex matches only values of that regex
         </description>
         <developer>Mykhailo Rudyk</developer>
@@ -32,11 +32,11 @@
     </var>
 
     <shell comment="Send a webhook to /partner/orders/{numeric id}" file="expected_2.json">
-        <shellFile>send-webhook-async.sh /partner/orders/{{orderNumber}} {"event":"order.paid","orderId":"{{orderNumber}}"} {{orderNumber}}-order</shellFile>
+        <shellFile>send-webhook-async.sh POST /partner/orders/{{orderNumber}} {"event":"order.paid","orderId":"{{orderNumber}}"} {{orderNumber}}-order</shellFile>
     </shell>
 
     <shell comment="Send a webhook to /partner/orders/latest" file="expected_3.json">
-        <shellFile>send-webhook-async.sh /partner/orders/latest {"event":"orders.summary"} {{orderNumber}}-latest</shellFile>
+        <shellFile>send-webhook-async.sh POST /partner/orders/latest {"event":"orders.summary"} {{orderNumber}}-latest</shellFile>
     </shell>
 
     <webhook comment="The order webhook came to the more specific WEBHOOK_PARTNER_ORDERS"

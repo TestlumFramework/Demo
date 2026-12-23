@@ -37,7 +37,7 @@
     </var>
 
     <shell comment="Send the order.created webhook in the background" file="expected_2.json">
-        <shellFile>send-webhook-async.sh /hooks/orders {"event":"order.created","orderId":"{{orderId}}","amount":125.5,"items":["book","pen"]} {{orderId}} X-Shop-Event:order.created</shellFile>
+        <shellFile>send-webhook-async.sh POST /hooks/orders {"event":"order.created","orderId":"{{orderId}}","amount":125.5,"items":["book","pen"]} {{orderId}} X-Shop-Event:order.created</shellFile>
     </shell>
 
     <wait comment="Keep the scenario busy before the webhook step" time="3"/>
