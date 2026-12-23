@@ -37,6 +37,7 @@
         <tag name="auth-jwt-mixed" enabled="false"/>
         <tag name="auth" enabled="false"/>
         <tag name="webhook" enabled="false"/>
+        <tag name="mock" enabled="false"/>
 
 
         <!--    Databases    -->

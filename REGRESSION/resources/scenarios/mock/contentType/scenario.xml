@@ -1,0 +1,121 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock Response Content Type</name>
+        <description>
+            This scenario verifies the Content-Type of mocked responses on MOCK_CATALOG (/mock/catalog/**).
+            Every mock overrides the previous one, so every request gets the response of the mock before it.
+
+            Test flow includes:
+            1. Mock responses from .xml, .html and .txt files and check their Content-Type.
+            2. Mock inline JSON, XML and text bodies and check their Content-Type.
+            3. Mock an inline body with its own Content-Type header and check that the header is kept.
+
+            This scenario validates:
+            - The Content-Type of a response file comes from its extension
+            - The Content-Type of an inline body comes from its first character
+            - A Content-Type header of the mock is kept
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <mock comment="Mock a response from an .xml file" alias="MOCK_CATALOG">
+        <response file="response_1.xml"/>
+    </mock>
+
+    <http comment="Get the response of the .xml file" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/products.xml">
+            <response code="200" file="expected_2.json">
+                <header name="Content-Type" data="application/xml; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock a response from an .html file" alias="MOCK_CATALOG">
+        <response file="response_3.html"/>
+    </mock>
+
+    <http comment="Get the response of the .html file" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/index.html">
+            <response code="200">
+                <header name="Content-Type" data="text/html; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock a response from a .txt file" alias="MOCK_CATALOG">
+        <response file="response_5.txt"/>
+    </mock>
+
+    <http comment="Get the response of the .txt file" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/status.txt">
+            <response code="200" file="expected_6.json">
+                <header name="Content-Type" data="text/plain; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock an inline JSON body" alias="MOCK_CATALOG">
+        <response>
+            <body>{"products": ["book", "pen"]}</body>
+        </response>
+    </mock>
+
+    <http comment="Get the inline JSON body" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/products">
+            <response code="200" file="expected_8.json">
+                <header name="Content-Type" data="application/json; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock an inline XML body" alias="MOCK_CATALOG">
+        <response>
+            <body><![CDATA[<catalog><product sku="B2">Pen</product></catalog>]]></body>
+        </response>
+    </mock>
+
+    <http comment="Get the inline XML body" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/feed">
+            <response code="200" file="expected_10.json">
+                <header name="Content-Type" data="application/xml; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock an inline text body" alias="MOCK_CATALOG">
+        <response>
+            <body>Catalog is up</body>
+        </response>
+    </mock>
+
+    <http comment="Get the inline text body" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/health">
+            <response code="200" file="expected_12.json">
+                <header name="Content-Type" data="text/plain; charset=utf-8"/>
+            </response>
+        </get>
+    </http>
+
+    <mock comment="Mock an inline body with its own Content-Type" alias="MOCK_CATALOG">
+        <response>
+            <header name="Content-Type" value="application/vnd.catalog+json"/>
+            <body>{"version": 2, "products": ["book", "pen"]}</body>
+        </response>
+    </mock>
+
+    <http comment="Get the inline body with its own Content-Type" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/catalog/v2/products">
+            <response code="200" file="expected_14.json">
+                <header name="Content-Type" data="application/vnd.catalog+json"/>
+            </response>
+        </get>
+    </http>
+
+</scenario>

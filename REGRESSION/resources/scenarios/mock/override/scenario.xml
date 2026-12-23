@@ -1,0 +1,67 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock Override</name>
+        <description>
+            This scenario verifies that a later mock overrides an earlier one with the same method and match value.
+
+            Test flow includes:
+            1. Mock the approved payment of a card.
+            2. Pay with the card and check that the payment is approved.
+            3. Mock the same payment as failed with 503, like the bank became unavailable.
+            4. Pay with the card again and check that the payment fails with 503.
+
+            This scenario validates:
+            - The newest of equally specific mocks answers
+            - A scenario can change a mocked response between its steps
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <var comment="Generate card number" name="cardNumber">
+        <generate length="16">
+            <numeric/>
+        </generate>
+    </var>
+
+    <mock comment="Mock the approved payment of the card" alias="MOCK_PAYMENTS" matchValue="{{cardNumber}}">
+        <response status="200">
+            <body>{"status": "APPROVED"}</body>
+        </response>
+    </mock>
+
+    <http comment="Pay with the card" alias="TESTLUM_INBOUND">
+        <post endpoint="/mock/payments">
+            <response code="200" file="expected_3.json"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"card": {"number": "{{cardNumber}}"}, "amount": 100}</raw>
+            </body>
+        </post>
+    </http>
+
+    <mock comment="Mock the same payment as failed, the bank became unavailable"
+          alias="MOCK_PAYMENTS"
+          matchValue="{{cardNumber}}">
+        <response status="503">
+            <body>{"error": "Bank is unavailable"}</body>
+        </response>
+    </mock>
+
+    <http comment="Pay with the card again" alias="TESTLUM_INBOUND">
+        <post endpoint="/mock/payments">
+            <response code="503" file="expected_5.json"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"card": {"number": "{{cardNumber}}"}, "amount": 100}</raw>
+            </body>
+        </post>
+    </http>
+
+</scenario>

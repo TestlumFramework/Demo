@@ -48,6 +48,26 @@
                 <byPathVar>orderId</byPathVar>
             </matcher>
         </route>
+
+        <route alias="MOCK_PAYMENTS" enabled="true" method="POST" path="/mock/payments">
+            <matcher>
+                <byBodyKey>card.number</byBodyKey>
+            </matcher>
+        </route>
+
+        <route alias="MOCK_ACCOUNTS" enabled="true" method="GET" path="/mock/accounts/{accountId}">
+            <matcher>
+                <byPathVar>accountId</byPathVar>
+            </matcher>
+        </route>
+
+        <route alias="MOCK_ORDERS" enabled="true" path="/mock/orders">
+            <matcher>
+                <byHeader>X-Customer-Id</byHeader>
+            </matcher>
+        </route>
+
+        <route alias="MOCK_CATALOG" enabled="true" path="/mock/catalog/**"/>
     </http>
 
 </routes>
