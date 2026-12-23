@@ -1,0 +1,4 @@
+cardNumber,decision,expected
+4000000000000001,approved,expected_6
+4000000000000002,declined,expected_7
+4000000000000003,review,expected_8

@@ -1,0 +1,69 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock General</name>
+        <description>
+            This scenario verifies answering a request with a mock.
+
+            Test flow includes:
+            1. Mock the payment of a card on MOCK_PAYMENTS: status 201, a body from a file and a header.
+            2. Pay with the card and check that the request gets the mocked response at once.
+            3. Verify the mocked request with a webhook step.
+
+            This scenario validates:
+            - A request that a mock matches gets the mock's status, body and headers at once
+            - Variables are injected into the response file of a mock
+            - The response of a .json file has the Content-Type application/json
+            - A request answered by a mock can still be verified by a webhook step
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <var comment="Generate unique payment id" name="paymentId">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <var comment="Generate card number" name="cardNumber">
+        <generate length="16">
+            <numeric/>
+        </generate>
+    </var>
+
+    <mock comment="Mock the approved payment of the card"
+          alias="MOCK_PAYMENTS"
+          method="POST"
+          matchValue="{{cardNumber}}">
+        <response status="201" file="response_3.json">
+            <header name="X-Bank-Id" value="7"/>
+        </response>
+    </mock>
+
+    <http comment="Pay with the card and get the mocked response" alias="TESTLUM_INBOUND">
+        <post endpoint="/mock/payments">
+            <response code="201" file="expected_4.json">
+                <header name="Content-Type" data="application/json; charset=utf-8"/>
+                <header name="X-Bank-Id" data="7"/>
+            </response>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"card": {"number": "{{cardNumber}}"}, "amount": 100}</raw>
+            </body>
+        </post>
+    </http>
+
+    <webhook comment="Verify the payment request that the mock answered"
+             alias="MOCK_PAYMENTS"
+             matchValue="{{cardNumber}}"
+             timeout="5">
+        <expected>expected_5.json</expected>
+    </webhook>
+
+</scenario>

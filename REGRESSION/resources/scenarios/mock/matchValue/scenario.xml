@@ -1,0 +1,87 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock Match Value</name>
+        <description>
+            This scenario verifies mocks with a match value on MOCK_ACCOUNTS (GET /mock/accounts/{accountId}).
+
+            Test flow includes:
+            1. Mock the account A with its balance and the account B with 404.
+            2. Get the account A and check that it gets its balance.
+            3. Get the account B and check that it gets 404.
+            4. Get the account C, which no mock matches, in the background.
+            5. Receive the request of the account C with a webhook step and reply with 503.
+            6. Check that the sender of the account C got 503.
+
+            This scenario validates:
+            - A mock answers only the requests with its match value
+            - Inline response bodies of mocks
+            - A request that no mock matches waits for a webhook step
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <var comment="Generate id of the account A" name="accountA">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <var comment="Generate id of the account B" name="accountB">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <var comment="Generate id of the account C" name="accountC">
+        <generate length="10">
+            <alphanumeric/>
+        </generate>
+    </var>
+
+    <mock comment="Mock the balance of the account A" alias="MOCK_ACCOUNTS" matchValue="{{accountA}}">
+        <response status="200">
+            <body>{"accountId": "{{accountA}}", "balance": 250.75, "currency": "EUR"}</body>
+        </response>
+    </mock>
+
+    <mock comment="Mock the account B as not found" alias="MOCK_ACCOUNTS" matchValue="{{accountB}}">
+        <response status="404">
+            <body>{"error": "Account {{accountB}} not found"}</body>
+        </response>
+    </mock>
+
+    <http comment="Get the account A" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/accounts/{{accountA}}">
+            <response code="200" file="expected_6.json"/>
+        </get>
+    </http>
+
+    <http comment="Get the account B" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/accounts/{{accountB}}">
+            <response code="404" file="expected_7.json"/>
+        </get>
+    </http>
+
+    <shell comment="Get the account C, which no mock matches, in the background" file="expected_8.json">
+        <shellFile>send-webhook-async.sh GET /mock/accounts/{{accountC}} {} {{accountC}}</shellFile>
+    </shell>
+
+    <webhook comment="Receive the request of the account C and reply with 503"
+             alias="MOCK_ACCOUNTS"
+             matchValue="{{accountC}}"
+             timeout="10">
+        <status>503</status>
+    </webhook>
+
+    <shell comment="Check that the sender of the account C got 503" file="expected_10.json">
+        <shellFile>await-sender-status.sh 503 {{accountC}}</shellFile>
+    </shell>
+
+</scenario>

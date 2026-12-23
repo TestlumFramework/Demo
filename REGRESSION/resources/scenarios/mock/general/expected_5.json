@@ -1,0 +1,6 @@
+{
+  "card": {
+    "number": "{{cardNumber}}"
+  },
+  "amount": 100
+}

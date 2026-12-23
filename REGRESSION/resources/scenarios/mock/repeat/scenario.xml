@@ -1,0 +1,53 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock Repeat Variations</name>
+        <description>
+            This scenario verifies the mock step inside repeat blocks with variations.
+
+            Test flow includes:
+            1. Mock the payment decision of the card of every variation row.
+            2. Pay with the card of every variation row and check its decision.
+
+            This scenario validates:
+            - Mock steps inside repeat blocks
+            - Variation values in the match value and the inline body of a mock
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <repeat comment="Mock the payment decision of every variation row"
+            variations="mockRepeatVariations.csv">
+
+        <mock comment="Mock the decision for the card {{cardNumber}}"
+              alias="MOCK_PAYMENTS"
+              matchValue="{{cardNumber}}">
+            <response status="200">
+                <body>{"cardNumber": "{{cardNumber}}", "decision": "{{decision}}"}</body>
+            </response>
+        </mock>
+
+    </repeat>
+
+    <repeat comment="Pay with the card of every variation row"
+            variations="mockRepeatVariations.csv">
+
+        <http comment="Pay with the card {{cardNumber}}" alias="TESTLUM_INBOUND">
+            <post endpoint="/mock/payments">
+                <response code="200" file="{{expected}}.json"/>
+                <header name="Content-Type" data="application/json"/>
+                <body>
+                    <raw>{"card": {"number": "{{cardNumber}}"}, "amount": 100}</raw>
+                </body>
+            </post>
+        </http>
+
+    </repeat>
+
+</scenario>

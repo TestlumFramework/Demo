@@ -1,0 +1,97 @@
+<scenario xmlns="http://www.testlum.com/testing/model/scenario"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <name>Mock Most Specific</name>
+        <description>
+            This scenario verifies which mock answers a request that several mocks match, on MOCK_ORDERS
+            (/mock/orders without a method, matched by the header X-Customer-Id).
+
+            Test flow includes:
+            1. Mock POST requests of the customer vip.
+            2. Mock requests of the customer vip.
+            3. Mock POST requests.
+            4. Mock any request.
+            5. Send a POST request of the customer vip and check that the POST + vip mock answers.
+            6. Send a PUT request of the customer vip and check that the vip mock answers.
+            7. Send a POST request of the customer regular and check that the POST mock answers.
+            8. Send a GET request without the customer and check that the any request mock answers.
+
+            This scenario validates:
+            - The most specific mock that matches answers, even if a less specific one is newer
+            - A match value narrows more than a method
+            - A method narrows a route without a method
+            - A mock without a method and a match value answers any request of its route
+        </description>
+        <developer>Mykhailo Rudyk</developer>
+    </overview>
+
+    <settings>
+        <tags>mock</tags>
+    </settings>
+
+    <mock comment="Mock POST requests of the customer vip" alias="MOCK_ORDERS" method="POST" matchValue="vip">
+        <response status="203">
+            <body>{"answeredBy": "POST of the customer vip"}</body>
+        </response>
+    </mock>
+
+    <mock comment="Mock requests of the customer vip" alias="MOCK_ORDERS" matchValue="vip">
+        <response status="202">
+            <body>{"answeredBy": "customer vip"}</body>
+        </response>
+    </mock>
+
+    <mock comment="Mock POST requests" alias="MOCK_ORDERS" method="POST">
+        <response status="201">
+            <body>{"answeredBy": "POST"}</body>
+        </response>
+    </mock>
+
+    <mock comment="Mock any request" alias="MOCK_ORDERS">
+        <response status="200">
+            <body>{"answeredBy": "any request"}</body>
+        </response>
+    </mock>
+
+    <http comment="Send a POST request of the customer vip" alias="TESTLUM_INBOUND">
+        <post endpoint="/mock/orders">
+            <response code="203" file="expected_5.json"/>
+            <header name="X-Customer-Id" data="vip"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"item": "book"}</raw>
+            </body>
+        </post>
+    </http>
+
+    <http comment="Send a PUT request of the customer vip" alias="TESTLUM_INBOUND">
+        <put endpoint="/mock/orders">
+            <response code="202" file="expected_6.json"/>
+            <header name="X-Customer-Id" data="vip"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"item": "pen"}</raw>
+            </body>
+        </put>
+    </http>
+
+    <http comment="Send a POST request of the customer regular" alias="TESTLUM_INBOUND">
+        <post endpoint="/mock/orders">
+            <response code="201" file="expected_7.json"/>
+            <header name="X-Customer-Id" data="regular"/>
+            <header name="Content-Type" data="application/json"/>
+            <body>
+                <raw>{"item": "book"}</raw>
+            </body>
+        </post>
+    </http>
+
+    <http comment="Send a GET request without the customer" alias="TESTLUM_INBOUND">
+        <get endpoint="/mock/orders">
+            <response code="200" file="expected_8.json"/>
+        </get>
+    </http>
+
+</scenario>

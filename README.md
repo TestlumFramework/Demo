@@ -101,6 +101,7 @@ The REGRESSION suite covers:
 
 - **HTTP** — REST APIs, Basic Auth, JWT, GraphQL, WebSocket, multipart uploads
 - **Webhooks** — receiving webhooks on http routes of routes.xml, route methods, matchers, path patterns, reply statuses to the sender
+- **HTTP mocks** — mocked responses on http routes of routes.xml, match values, the most specific mock, overriding, content types
 - **Databases** — MySQL, PostgreSQL, Oracle, ClickHouse, MongoDB, DynamoDB
 - **Message Queues** — Kafka, RabbitMQ, SQS
 - **Storage** — Redis, S3
