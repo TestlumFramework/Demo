@@ -1,0 +1,25 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>The same secret injected from variations in different formats gives the same code</description>
+        <name>Totp variations test</name>
+    </overview>
+
+    <settings>
+        <variations>totp_variations.csv</variations>
+        <tags>totp</tags>
+    </settings>
+
+    <totp comment="Register code from secret in format: {{format}}" name="variationCode" secret="{{secret}}"/>
+    <totp comment="DEFAULT integration has the same secret" name="defaultCode"/>
+
+    <assert comment="Check code for secret in format: {{format}}">
+        <equal comment="Both codes should be the same">
+            <content>{{variationCode}}</content>
+            <content>{{defaultCode}}</content>
+        </equal>
+    </assert>
+
+</scenario>

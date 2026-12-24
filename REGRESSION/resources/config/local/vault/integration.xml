@@ -328,4 +328,30 @@
             <secretAccessKey>{{secret/data/lambda/secretKey.key}}</secretAccessKey>
         </ses>
     </sesIntegration>
+
+    <!-- Public test secrets from RFC 6238 (Appendix B), not real credentials.
+         The huge period keeps the codes constant until 2065, so scenarios can check exact values. -->
+    <totpIntegration>
+        <totp alias="DEFAULT" enabled="true">
+            <secret>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</secret>
+        </totp>
+        <totp alias="TOTP_SHA1" enabled="true">
+            <secret>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</secret>
+            <algorithm>SHA1</algorithm>
+            <digits>8</digits>
+            <period>1500000000</period>
+        </totp>
+        <totp alias="TOTP_SHA256" enabled="true">
+            <secret>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZA====</secret>
+            <algorithm>SHA256</algorithm>
+            <digits>8</digits>
+            <period>1500000000</period>
+        </totp>
+        <totp alias="TOTP_SHA512" enabled="true">
+            <secret>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNA=</secret>
+            <algorithm>SHA512</algorithm>
+            <digits>8</digits>
+            <period>1500000000</period>
+        </totp>
+    </totpIntegration>
 </integrations>
