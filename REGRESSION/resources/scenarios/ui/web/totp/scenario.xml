@@ -1,0 +1,27 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>Code registered by totp inside the web block is typed into an input</description>
+        <name>Web Totp test</name>
+    </overview>
+
+    <settings>
+        <tags>web</tags>
+    </settings>
+
+    <web comment="Start WEB script">
+        <navigate comment="Navigate to UI Elements page" command="to" path="/ui-elements"/>
+
+        <totp comment="Register SHA1 code" name="webCode" alias="TOTP_SHA1"/>
+        <input comment="Type the code into the input" locator="uiElements.hotKeyInput1" value="{{webCode}}"/>
+
+        <assert comment="Check the typed code">
+            <attribute comment="Input contains the RFC 6238 code" name="value" locator="uiElements.hotKeyInput1">
+                <content>94287082</content>
+            </attribute>
+        </assert>
+    </web>
+
+</scenario>
