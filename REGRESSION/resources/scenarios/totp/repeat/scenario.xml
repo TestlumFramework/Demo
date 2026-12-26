@@ -1,0 +1,33 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>Totp is executed in every iteration of the repeat command</description>
+        <name>Totp repeat test</name>
+    </overview>
+
+    <settings>
+        <tags>totp</tags>
+    </settings>
+
+    <var comment="Create variable for iteration number" name="index">
+        <constant value="0"/>
+    </var>
+
+    <repeat comment="Register code1 and code2" times="2">
+        <var comment="Increase iteration number" name="index">
+            <expression value="{{index}} + 1"/>
+        </var>
+        <totp comment="Register code for this iteration" name="code{{index}}" alias="TOTP_SHA1"/>
+    </repeat>
+
+    <assert comment="Check that both iterations registered the code">
+        <equal comment="Both codes should match the RFC 6238 test vector">
+            <content>{{code1}}</content>
+            <content>{{code2}}</content>
+            <content>94287082</content>
+        </equal>
+    </assert>
+
+</scenario>

@@ -69,6 +69,7 @@
         <tag name="shell" enabled="false"/>
         <tag name="shell-windows" enabled="false"/>
         <tag name="elasticsearch" enabled="false"/>
+        <tag name="totp" enabled="true"/>
     </runScenariosByTag>
 
     <report>

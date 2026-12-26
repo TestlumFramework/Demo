@@ -1,0 +1,32 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>Name and secret of the totp command are injected from variables</description>
+        <name>Totp variable test</name>
+    </overview>
+
+    <settings>
+        <tags>totp</tags>
+    </settings>
+
+    <var comment="Create variable for name inject" name="nameVar">
+        <constant value="injectedCode"/>
+    </var>
+
+    <var comment="Create variable for secret inject" name="secretVar">
+        <constant value="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"/>
+    </var>
+
+    <totp comment="Name and secret are injected from variables" name="{{nameVar}}" secret="{{secretVar}}"/>
+    <totp comment="DEFAULT integration has the same secret" name="defaultCode"/>
+
+    <assert comment="Check that name and secret were injected">
+        <equal comment="Both codes should be the same">
+            <content>{{injectedCode}}</content>
+            <content>{{defaultCode}}</content>
+        </equal>
+    </assert>
+
+</scenario>

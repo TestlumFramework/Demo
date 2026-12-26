@@ -1,0 +1,33 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>Codes for SHA1, SHA256 and SHA512 match the test vectors published in RFC 6238</description>
+        <name>Totp algorithms test</name>
+    </overview>
+
+    <settings>
+        <tags>totp</tags>
+    </settings>
+
+    <totp comment="Register SHA1 code" name="sha1Code" alias="TOTP_SHA1"/>
+    <totp comment="Register SHA256 code" name="sha256Code" alias="TOTP_SHA256"/>
+    <totp comment="Register SHA512 code" name="sha512Code" alias="TOTP_SHA512"/>
+
+    <assert comment="Compare codes with the RFC 6238 test vectors">
+        <equal comment="Check SHA1 code">
+            <content>{{sha1Code}}</content>
+            <content>94287082</content>
+        </equal>
+        <equal comment="Check SHA256 code">
+            <content>{{sha256Code}}</content>
+            <content>46119246</content>
+        </equal>
+        <equal comment="Check SHA512 code">
+            <content>{{sha512Code}}</content>
+            <content>90693936</content>
+        </equal>
+    </assert>
+
+</scenario>

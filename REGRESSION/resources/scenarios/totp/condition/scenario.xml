@@ -1,0 +1,24 @@
+<scenario xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xmlns="http://www.testlum.com/testing/model/scenario"
+          xsi:schemaLocation="http://www.testlum.com/testing/model/scenario scenario.xsd">
+
+    <overview>
+        <description>Totp runs when its condition is true and is skipped when it is false</description>
+        <name>Totp condition test</name>
+    </overview>
+
+    <settings>
+        <tags>totp</tags>
+    </settings>
+
+    <totp comment="Should run and register SHA1 code" name="code" alias="TOTP_SHA1" condition="true"/>
+    <totp comment="Should be skipped and keep SHA1 code" name="code" alias="TOTP_SHA256" condition="false"/>
+
+    <assert comment="Check that only the first command was executed">
+        <equal comment="Code is still the SHA1 one">
+            <content>{{code}}</content>
+            <content>94287082</content>
+        </equal>
+    </assert>
+
+</scenario>
